@@ -1,0 +1,27 @@
+name: 问题反馈
+description: 下载、界面或数据导出出现问题
+title: '[问题] '
+body:
+  - type: markdown
+    attributes:
+      value: 请先检查是否为最新版本。不要上传 Cookie、登录数据或含个人信息的完整日志。
+  - type: input
+    id: version
+    attributes:
+      label: 工具版本与 Windows 版本
+      placeholder: 例如 2.9.0 / Windows 11 x64
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 操作步骤、预期结果与实际结果
+      description: 如涉及链接，可提供允许公开的示例，并说明是否开启自定义输出尺寸。
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 错误信息或截图
+      description: 请遮盖个人信息和本机路径。
+

@@ -1,0 +1,15 @@
+node_modules/
+.build/
+release/
+data/
+downloads/
+test-results/
+runtime/*.exe
+*.log
+*.part
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+
