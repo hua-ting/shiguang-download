@@ -24,6 +24,13 @@ Windows 本地工具 · 抖音视频与图集 · 互动数据 · Excel 导出
 
 ![拾光下载主界面](docs/app-preview.png)
 
+<details>
+<summary>查看漫画版（相同布局与功能）</summary>
+
+![拾光下载漫画版](docs/app-preview-comic.png)
+
+</details>
+
 *截图使用演示记录，不代表真实作品或实时互动数据。*
 
 ## 可以做什么
@@ -44,10 +51,10 @@ Windows 本地工具 · 抖音视频与图集 · 互动数据 · Excel 导出
 ## 下载与开始使用
 
 1. 打开 [最新版本 Releases](https://github.com/hua-ting/shiguang-download/releases/latest)。
-2. 在 **Assets** 下载 `shiguang-download-v…-windows-x64.exe`；也可以下载带说明的同名 ZIP 分享包。
+2. 在 **Assets** 任选一种风格：`shiguang-download-v2.10.0-simple-windows-x64.exe`（简约奶油粉）或 `shiguang-download-v2.10.0-comic-windows-x64.exe`（漫画描边）。也提供对应 ZIP 分享包，包含 EXE、说明与许可证。**两版功能、布局与组件完全相同，Excel 导出均免费。**
 3. Windows 10 / 11 64 位电脑双击 EXE 即可。已内置 Node.js 和视频处理组件，**无需安装 Python、Node.js 或命令行工具**；电脑需安装 Microsoft Edge 或 Google Chrome。
 4. 浏览器会打开本机页面。粘贴链接，设置自动下载开关，再点击「添加作品」。需要时在「保存设置」中选择目录和输出尺寸。
-5. 下载结束后点击「打开下载文件夹」。退出请使用页面「退出工具」或系统托盘菜单。
+5. 下载结束后点击「打开文件夹」。右上角「更多」包含浏览器验证、任务记录导出与退出；也可从系统托盘退出。
 
 GitHub 自动生成的 `Source code` 是源码，不是可直接运行的安装包。当前提供的是**免安装 EXE**，首次运行会将组件解压到本机用户目录；尚未进行代码签名，Windows 可能显示未知发布者。只从本仓库 Release 下载并核对随附 SHA-256。
 
@@ -55,7 +62,8 @@ GitHub 自动生成的 `Source code` 是源码，不是可直接运行的安装�
 
 - 默认下载目录：用户的 `Downloads/抖音批量下载`，也可在界面中修改。
 - 视频、图集和 Excel 分别归类保存；报表在所选目录的「数据报表」子目录。
-- EXE 的设置、记录、浏览器会话和运行组件：`%LOCALAPPDATA%\ShiguangBatch-custom`。保留该目录名是为了兼容此前个性化版的升级。
+- 简约版的设置、记录、浏览器会话和运行组件：`%LOCALAPPDATA%\ShiguangBatch-custom`，兼容此前版本升级；漫画版为 `%LOCALAPPDATA%\ShiguangBatch-comic`。
+- 两种风格可同时运行，**记录与外观设置各自保存，不自动同步**；默认下载位置相同，也可各自修改。无需删除旧版记录。
 - 删除任务记录**不会**删除视频；清除缓存**不会**删除作品、记录或登录会话；移动到回收站后需自行清空回收站才会释放磁盘空间。
 - 源码运行时，默认在项目的 `data/`、`downloads/` 存放数据，这些目录均被 Git 忽略。
 
@@ -64,13 +72,13 @@ GitHub 自动生成的 `Source code` 是源码，不是可直接运行的安装�
 <details>
 <summary><b>打不开或仍然打开旧版本？</b></summary>
 
-先暂停旧版队列并等当前任务结束，然后从托盘退出旧版，再启动新 EXE。启动器会检查运行版本；旧版仍在工作或验证时不会强行关闭。浏览器页面左上角可核对版本号。若仍失败，查看数据目录的 `desktop.log` / `launcher.log`，提交前遮盖本机路径和个人信息。
+先暂停旧版队列并等当前任务结束，然后从托盘退出旧版，再启动新 EXE。启动器会检查运行版本与主题；旧版仍在工作或验证时不会强行关闭。浏览器标签页或悬停左上角标题可核对版本号，系统托盘可区分简约版与漫画版。若仍失败，查看数据目录的 `desktop.log` / `launcher.log`，提交前遮盖本机路径和个人信息。
 </details>
 
 <details>
 <summary><b>链接识别失败、需要登录或验证？</b></summary>
 
-点击底部「浏览器验证」，在打开的浏览器中自行完成平台要求，再返回重试。私密、已删除、地区限制及当前账号无权访问的作品不保证可用。平台页面与风控会变化，工具不承诺每条链接都能解析，也不提供验证码绕过。
+点击右上角「更多 → 浏览器验证」，在打开的浏览器中自行完成平台要求，再返回重试。私密、已删除、地区限制及当前账号无权访问的作品不保证可用。平台页面与风控会变化，工具不承诺每条链接都能解析，也不提供验证码绕过。
 </details>
 
 <details>
@@ -103,7 +111,12 @@ npm start
 ```powershell
 npm test       # 离线逻辑回归测试
 npm run test:ui # Edge 无头测试：界面、筛选、尺寸设置、外观、选择性 Excel 导出
-npm run build  # Windows .NET Framework C# 编译器，输出 release/ 下的 EXE 和 ZIP
+npm run build  # Windows .NET Framework C# 编译器，输出两种风格的 EXE 和 ZIP
+# 单独构建漫画版：
+powershell -NoProfile -ExecutionPolicy Bypass -File packaging/build.ps1 -Style comic
+# 源码预览漫画版（默认 simple）：
+$env:DOUYIN_UI_STYLE = 'comic'
+npm start
 ```
 
 构建脚本只打包明确列出的应用文件，不会带入 `data/`、下载文件或浏览器登录记录。若更换 Node.js 构建版本，请同步更新 `packaging/NODE-LICENSE.txt`。当前版本未配置云端 CI，以上检查在本机执行。
@@ -118,7 +131,7 @@ npm run build  # Windows .NET Framework C# 编译器，输出 release/ 下的 EX
 | `public/` | 无前端框架依赖的本地界面 |
 | `packaging/` | C# 启动器、Windows 构建与运行组件准备 |
 
-环境变量：`DOUYIN_BATCH_PORT` 更改源码服务端口；`DOUYIN_BATCH_DATA` 指定源码数据目录；`DOUYIN_DESKTOP_HOME` 覆盖 EXE 用户目录（测试隔离或迁移时使用）。不要将服务转发到公网。
+环境变量：`DOUYIN_BATCH_PORT` 更改源码服务端口；`DOUYIN_BATCH_DATA` 指定源码数据目录；`DOUYIN_UI_STYLE` 选择 `simple` / `comic`；`DOUYIN_DESKTOP_HOME` 覆盖 EXE 用户目录（测试隔离或迁移时使用，两种风格应指定不同目录）。不要将服务转发到公网。
 
 ## 隐私与使用范围
 

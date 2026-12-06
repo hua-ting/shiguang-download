@@ -1,4 +1,5 @@
-﻿$ErrorActionPreference = 'Stop'
+﻿param([ValidateSet('all','simple','comic')][string]$Style = 'all')
+$ErrorActionPreference = 'Stop'
 $sourceRoot = Split-Path $PSScriptRoot -Parent
 $buildRoot = Join-Path $sourceRoot '.build'
 $releaseRoot = Join-Path $sourceRoot 'release'
@@ -30,10 +31,13 @@ try {
 } finally { $zip.Dispose(); $payloadStream.Dispose() }
 $compiler = Join-Path $env:SystemRoot 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 if (-not (Test-Path -LiteralPath $compiler)) { throw '.NET Framework C# compiler not found' }
-$exe = Join-Path $releaseRoot ('shiguang-download-v' + $version + '-windows-x64.exe')
-& $compiler /nologo /target:winexe /platform:x64 /optimize+ "/out:$exe" "/resource:$payloadPath,payload.zip" /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll (Join-Path $PSScriptRoot 'Launcher.cs')
+$styles = if ($Style -eq 'all') { @('simple','comic') } else { @($Style) }
+foreach ($edition in $styles) {
+$exe = Join-Path $releaseRoot ('shiguang-download-v' + $version + '-' + $edition + '-windows-x64.exe')
+$define = if ($edition -eq 'comic') { '/define:COMIC' } else { '/define:SIMPLE' }
+& $compiler /nologo /target:winexe /platform:x64 /optimize+ $define "/out:$exe" "/resource:$payloadPath,payload.zip" /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll (Join-Path $PSScriptRoot 'Launcher.cs')
 if ($LASTEXITCODE -ne 0) { throw 'Compiler failed' }
-$share = Join-Path $releaseRoot ('shiguang-download-v' + $version + '-windows-x64.zip')
+$share = Join-Path $releaseRoot ('shiguang-download-v' + $version + '-' + $edition + '-windows-x64.zip')
 $shareStream = [System.IO.File]::Open($share,[System.IO.FileMode]::Create)
 $shareZip = New-Object System.IO.Compression.ZipArchive($shareStream,[System.IO.Compression.ZipArchiveMode]::Create)
 try {
@@ -43,4 +47,5 @@ try {
   }
 } finally { $shareZip.Dispose(); $shareStream.Dispose() }
 Get-Item $exe,$share | Select-Object Name,Length
+}
 

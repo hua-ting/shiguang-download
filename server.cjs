@@ -11,7 +11,8 @@ const { filterJobs, infoText } = require('./statistics.cjs');
 const { exportXlsx } = require('./xlsx-export.cjs');
 const { storageState, clearCache, trackedMedia, recycleMedia } = require('./storage.cjs');
 const { validateVideoOutput } = require('./video-output.cjs');
-const APP_VERSION = '2.9.0';
+const APP_VERSION = '2.10.0';
+const UI_STYLE = process.env.DOUYIN_UI_STYLE === 'comic' ? 'comic' : 'simple';
 const ROOT = __dirname, DATA = process.env.DOUYIN_BATCH_DATA || path.join(ROOT, 'data'), DOWNLOADS = path.join(ROOT, 'downloads');
 fs.mkdirSync(DATA, { recursive: true });
 let settings = loadSettings(DATA, process.env.DOUYIN_BATCH_DATA ? undefined : DOWNLOADS);
@@ -66,7 +67,7 @@ async function pump() {
     else update(job, { status: 'failed', failedStage: stage, message, progress: 0 });
   } finally { if (paused && !engine.verifying) await engine.close(); busy = false; save(); if (!stopping) setTimeout(pump, 1200); }
 }
-function state() { return { app: 'douyin-batch-local', version: APP_VERSION, nextSequence, jobs, paused, userPaused, busy, maintenance, mode, verifying: engine.verifying, downloads: settings.directory, settings, tokens: TOKENS }; }
+function state() { return { app: 'douyin-batch-local', version: APP_VERSION, uiStyle: UI_STYLE, nextSequence, jobs, paused, userPaused, busy, maintenance, mode, verifying: engine.verifying, downloads: settings.directory, settings, tokens: TOKENS }; }
 function json(res, status, value) { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(value)); }
 async function body(req) {
   let bytes = 0, chunks = [];
@@ -81,9 +82,9 @@ const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, origin);
     if (req.method === 'GET' && url.pathname === '/') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; frame-ancestors 'none'" });
-      return res.end(fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8').replace('__TOKEN__', token).replaceAll('__VERSION__', APP_VERSION));
+      return res.end(fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8').replace('__TOKEN__', token).replaceAll('__VERSION__', APP_VERSION).replaceAll('__UI_STYLE__', UI_STYLE));
     }
-    if (req.method === 'GET' && ['/app.js', '/style.css', '/manga-select.js', '/theme.js'].includes(url.pathname)) {
+    if (req.method === 'GET' && ['/app.js', '/style.css', '/comic.css', '/manga-select.js', '/theme.js'].includes(url.pathname)) {
       res.writeHead(200, { 'Content-Type': url.pathname.endsWith('.js') ? 'text/javascript; charset=utf-8' : 'text/css; charset=utf-8', 'Cache-Control': 'no-store' });
       return res.end(fs.readFileSync(path.join(ROOT, 'public', url.pathname.slice(1))));
     }

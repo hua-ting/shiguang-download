@@ -1,14 +1,19 @@
 (() => {
-  const defaults = { color: '#ef5b85', font: 'sans', background: 'bow', image: '' };
+  const defaults = { color: '#ffe1e1', font: 'sans', background: 'bow', image: '' };
   let saved = { ...defaults }, chosen = '', ready = false;
   const $ = id => document.getElementById(id);
 
   function apply(t) {
     const r = document.documentElement;
     r.style.setProperty('--theme-color', t.color);
+    // Keep existing saved palettes. The original blush gets the new, stronger action color.
+    const defaultBlush = t.color.toLowerCase() === '#ffe1e1';
+    r.style.setProperty('--primary', defaultBlush ? '#c96a7b' : t.color);
+    r.style.setProperty('--primary-hover', defaultBlush ? '#b7596a' : `color-mix(in srgb, ${t.color} 88%, #3f3135)`);
     const n = parseInt(t.color.slice(1), 16);
     const lum = ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000;
     r.style.setProperty('--theme-on', lum > 165 ? '#361d26' : '#ffffff');
+    r.style.setProperty('--primary-on', defaultBlush ? '#ffffff' : lum > 165 ? '#3f3135' : '#ffffff');
     r.style.setProperty(
       '--theme-font',
       t.font === 'serif'

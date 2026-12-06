@@ -14,10 +14,15 @@ using System.Security.Cryptography;
 
 [assembly: AssemblyTitle("拾光下载开源版")]
 [assembly: AssemblyDescription("本地批量识别、下载视频及图集")]
-[assembly: AssemblyVersion("2.9.0.0")]
-[assembly: AssemblyFileVersion("2.9.0.0")]
+[assembly: AssemblyVersion("2.10.0.0")]
+[assembly: AssemblyFileVersion("2.10.0.0")]
 
 static class Launcher {
+#if COMIC
+    const string UiStyle = "comic", StyleLabel = "漫画版", DefaultHome = "ShiguangBatch-comic";
+#else
+    const string UiStyle = "simple", StyleLabel = "简约版", DefaultHome = "ShiguangBatch-custom";
+#endif
     static string url, profile;
     static Process server;
     static NotifyIcon tray;
@@ -33,7 +38,7 @@ static class Launcher {
         bool quiet = Array.IndexOf(args, "--no-open") >= 0;
         try {
             string root = Environment.GetEnvironmentVariable("DOUYIN_DESKTOP_HOME");
-            if (String.IsNullOrEmpty(root)) root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ShiguangBatch-custom");
+            if (String.IsNullOrEmpty(root)) root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), DefaultHome);
             root = Path.GetFullPath(root);
             Directory.CreateDirectory(root);
             profile = Path.Combine(root, "data");
@@ -87,21 +92,22 @@ static class Launcher {
             start.StandardErrorEncoding = Encoding.UTF8;
             start.EnvironmentVariables["DOUYIN_BATCH_DATA"] = profile;
             start.EnvironmentVariables["DOUYIN_BATCH_PORT"] = port.ToString();
+            start.EnvironmentVariables["DOUYIN_UI_STYLE"] = UiStyle;
             server = new Process(); server.StartInfo = start;
             server.OutputDataReceived += Log; server.ErrorDataReceived += Log;
             server.Start(); server.BeginOutputReadLine(); server.BeginErrorReadLine();
             bool ready = false;
             for (int i = 0; i < 100; i++) {
                 if (server.HasExited) throw new Exception("服务启动失败。请查看 " + Path.Combine(profile, "desktop.log"));
-                try { if (ReadVersion(Get(url + "/api/state")).Equals(CurrentVersion)) { ready = true; break; } } catch { }
+                try { string state = Get(url + "/api/state"); if (ReadVersion(state).Equals(CurrentVersion) && MatchesStyle(state)) { ready = true; break; } } catch { }
                 Thread.Sleep(200);
             }
             if (!ready) throw new Exception("启动超时，请重新打开工具。");
             File.WriteAllText(addressFile, url);
             var menu = new ContextMenuStrip();
-            menu.Items.Add("打开下载工具 v" + VersionLabel, null, delegate { OpenVersion(url, VersionLabel); });
+            menu.Items.Add("打开拾光下载 · " + StyleLabel + " v" + VersionLabel, null, delegate { OpenVersion(url, VersionLabel); });
             menu.Items.Add("退出工具", null, delegate { Quit(); });
-            tray = new NotifyIcon { Icon = SystemIcons.Application, Text = "拾光下载开源版 v" + VersionLabel, ContextMenuStrip = menu, Visible = true };
+            tray = new NotifyIcon { Icon = SystemIcons.Application, Text = "拾光下载 · " + StyleLabel + " v" + VersionLabel, ContextMenuStrip = menu, Visible = true };
             tray.DoubleClick += delegate { OpenVersion(url, VersionLabel); };
             if (!quiet) OpenVersion(url, VersionLabel);
             var timer = new System.Windows.Forms.Timer { Interval = 1000 };
@@ -128,6 +134,10 @@ static class Launcher {
         return new Version(version.Major, version.Minor, Math.Max(0, version.Build), Math.Max(0, version.Revision));
     }
     static bool Flag(string state, string key, bool value) { return Regex.IsMatch(state, "\"" + key + "\"\\s*:\\s*" + (value ? "true" : "false") + "\\b"); }
+    static bool MatchesStyle(string state) {
+        var match = Regex.Match(state, "\"uiStyle\"\\s*:\\s*\"(simple|comic)\"");
+        return (match.Success ? match.Groups[1].Value : "simple") == UiStyle;
+    }
     static string LocalAddress(string file) {
         string address = File.ReadAllText(file).Trim();
         Uri uri;
@@ -145,10 +155,11 @@ static class Launcher {
         }
         if (state == null) throw new Exception("另一个下载工具正在启动或退出，请稍后重新打开 v" + VersionLabel + "。若一直无法启动，请从托盘退出旧版。");
         Version running = ReadVersion(state);
-        if (running.CompareTo(CurrentVersion) >= 0) {
+        if (running.CompareTo(CurrentVersion) >= 0 && MatchesStyle(state)) {
             if (!quiet) OpenVersion(activeUrl, running.ToString(3));
             return false;
         }
+        if (running.CompareTo(CurrentVersion) > 0) throw new Exception("当前数据目录已有更新版本的其他主题正在运行，请先退出，或为两种主题使用不同的数据目录。");
         // Never interrupt a download, verification window, or maintenance operation.
         if (!Flag(state, "busy", false) || !Flag(state, "paused", true) || Flag(state, "verifying", true) || Flag(state, "maintenance", true))
             throw new Exception("检测到旧版 v" + running.ToString(3) + " 仍在处理任务或等待验证。请在旧版暂停队列，等待当前任务完成并关闭验证窗口，再双击 v" + VersionLabel + "。记录和文件会保留。");

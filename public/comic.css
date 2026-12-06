@@ -1,0 +1,40 @@
+/* 漫画版只覆盖绘制属性：不更改尺寸、布局、DOM 或业务行为。 */
+body[data-ui-style="comic"] {
+  --ink: #382630;
+  --ink-soft: #513640;
+  --muted: #765665;
+  --subtle: #977181;
+  --line: #62424f;
+  --divider: #eed7df;
+  --surface: #fffefd;
+  --surface-soft: #fff2f4;
+  --comic-shadow: #62424f;
+  --shadow: 3px 3px 0 var(--comic-shadow);
+}
+body[data-ui-style="comic"][data-backdrop="bow"] {
+  background-image: radial-gradient(#9b65751c .7px, transparent .8px), url('/bow-background.jpg');
+  background-size: 6px 6px, 680px auto;
+}
+body[data-ui-style="comic"] h1 { text-shadow: 1px 1px 0 #f2c2cf; }
+body[data-ui-style="comic"] :is(header, .composer, .preferences, .queue, .overview-card) {
+  box-shadow: 3px 3px 0 var(--comic-shadow), inset 0 0 0 .5px var(--line);
+}
+body[data-ui-style="comic"] .overview-card.is-active {
+  background: var(--accent-tint);
+  box-shadow: 3px 3px 0 var(--comic-shadow), inset 0 0 0 1px var(--primary);
+}
+body[data-ui-style="comic"] .overview-card.saved { background: #f1fbef; }
+body[data-ui-style="comic"] .overview-card.pending { background: #fff8df; }
+body[data-ui-style="comic"] .overview-card.failed { background: #fff0f0; }
+body[data-ui-style="comic"] :is(button.primary, #save-settings, #theme-save, #download, #export-selected, #numbering-confirm, .file-button) {
+  border-color: var(--line);
+  box-shadow: 2px 2px 0 var(--comic-shadow);
+}
+body[data-ui-style="comic"] :is(.job, .selection-toolbar) { border-color: var(--line); box-shadow: 2px 2px 0 #62424f30; }
+body[data-ui-style="comic"] .job.selected { box-shadow: 2px 2px 0 var(--comic-shadow), inset 0 0 0 1px var(--primary); }
+body[data-ui-style="comic"] :is(.kind, .status-pill, .app-status) { outline: 1px solid #62424f40; }
+body[data-ui-style="comic"] .switch-track { box-shadow: inset 0 0 0 1px var(--line); }
+body[data-ui-style="comic"] .switch-track::after { box-shadow: 1px 1px 0 var(--line); }
+body[data-ui-style="comic"] .is-failed .message { background: #ffe9ec; }
+body[data-ui-style="comic"] :is(dialog, .download-status, .app-toast, .more-actions, .manga-select-menu) { box-shadow: 4px 4px 0 var(--comic-shadow); }
+body[data-ui-style="comic"] .ui-tooltip { box-shadow: 3px 3px 0 #c48599; }
